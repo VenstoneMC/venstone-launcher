@@ -11,6 +11,7 @@ AppData
 .github/FUNDING.yml
 .github/ISSUE_TEMPLATE/bug_report.yml
 .github/ISSUE_TEMPLATE/config.yml
+.vscode/
 
 
 # Carte du code graphify (régénérée en local)
