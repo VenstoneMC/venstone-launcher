@@ -125,3 +125,33 @@ Sous macOS, le dossier du jeu est `~/Library/Application Support/venstone`.
 ## Licence
 
 Basé sur le launcher open source de [Luuxis](https://github.com/luuxis), distribué sous la **Luuxis License v1.0** (voir [LICENSE.md](LICENSE.md)). Développé pour Venstone par Limeen.
+
+## Développement assisté par IA
+
+### Graphify : une carte du code pour l'agent
+
+[graphify](https://pypi.org/project/graphifyy/) construit un graphe de connaissances du code (classes, méthodes, appels, communautés de fichiers) dans `graphify-out/` (non versionné, se régénère en local). Au lieu d'enchaîner les recherches `grep` et de lire des fichiers entiers, l'agent interroge le graphe et ne lit que les lignes utiles, ce qui réduit fortement les tokens consommés :
+
+```bash
+graphify def ModrinthBrowser                  # où est défini un symbole
+graphify callers instanceFolder --depth 3 # qui l'appelle (--depth pour remonter la chaîne)
+graphify outline src/assets/js/panels/modrinthBrowser.js
+graphify query "comment une instance est-elle installée depuis Modrinth ?"
+```
+
+Un nom ambigu (même méthode dans plusieurs classes) se précise avec `Classe.methode` ou `fichier:nom`.
+
+Installation (une fois par machine), puis construction de la carte :
+
+```bash
+pipx install graphifyy
+graphify update . && graphify cluster-only . --no-viz --no-label
+```
+
+Après une modification du code, la carte se met à jour sans coût d'API (analyse locale du code, aucun appel à un modèle) :
+
+```bash
+graphify update . && graphify cluster-only . --no-viz --no-label
+```
+
+Optionnel : avec [ripgrep](https://github.com/BurntSushi/ripgrep) installé, `graphify callers` vérifie aussi ses résultats par une recherche texte.
