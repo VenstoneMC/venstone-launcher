@@ -108,7 +108,21 @@ async function fetchJson(url) {
     return res.json();
 }
 
+/**
+ * Garde les instances officielles déjà vues (liste précédente + nouvelle), pour retrouver les
+ * réglages d'une instance que Venstone retirerait de la liste.
+ */
+async function rememberInstances(previous, fresh) {
+    let known = (await readCache('known-instances')) || {};
+    for (let [name, data] of [...Object.entries(previous), ...Object.entries(fresh)]) {
+        if (data && typeof data === 'object' && data.loadder?.minecraft_version) known[name] = data;
+    }
+    await writeCache('known-instances', known);
+}
+
 class Config {
+    instanceListOnline = false;
+
     /** true si l'API Venstone n'a pas pu être jointe pendant cette session. */
     async isOffline() {
         return (await resolveBaseUrl()) === null;
@@ -138,7 +152,26 @@ class Config {
         return configPromise;
     }
 
-    /** Instances officielles (API), avec repli sur le cache. */
+    /**
+     * Instances officielles déjà vues par ce launcher (nom → données de l'API), même celles que
+     * Venstone a retirées depuis : une instance retirée mais installée devient une instance perso.
+     * @returns {Promise<Object<string, object>>}
+     */
+    async getKnownInstances() {
+        return (await readCache('known-instances')) || {};
+    }
+
+    /** Oublie des instances officielles retirées (devenues des instances perso). */
+    async forgetKnownInstances(names) {
+        let known = await this.getKnownInstances();
+        for (let name of names) delete known[name];
+        await writeCache('known-instances', known);
+    }
+
+    /**
+     * Instances officielles (API), avec repli sur le cache.
+     * `instanceListOnline` passe à true dès qu'une liste a été reçue du site pendant la session.
+     */
     async getInstanceList() {
         let base = await resolveBaseUrl();
         let instances = null;
@@ -146,7 +179,10 @@ class Config {
         if (base) {
             try {
                 instances = await fetchJson(`${base}/files/`);
+                if (!instances || typeof instances !== 'object' || Array.isArray(instances)) throw new Error('liste illisible');
+                await rememberInstances((await readCache('instances')) || {}, instances);
                 await writeCache('instances', instances);
+                this.instanceListOnline = true;
             } catch (err) {
                 console.warn('[Instances] récupération impossible :', err.message);
             }

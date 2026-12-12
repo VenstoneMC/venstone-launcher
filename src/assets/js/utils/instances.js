@@ -470,9 +470,84 @@ export function canUseInstance(instance, auth) {
     return (instance.whitelist || []).includes(auth?.name);
 }
 
+/**
+ * Instances officielles (toutes, sans filtre de whitelist), après avoir rangé dans les instances
+ * perso celles que Venstone a retirées mais que le joueur a installées.
+ */
+export async function getOfficialInstances() {
+    let official = await config.getInstanceList();
+    try {
+        await adoptRetiredInstances(official, await getGamePath(await config.GetConfig()));
+    } catch (err) {
+        console.error('[Instances] reprise des instances retirées impossible :', err);
+    }
+    return official;
+}
+
+/**
+ * Une instance officielle retirée par Venstone, déjà installée par le joueur, devient une instance
+ * perso du même nom : même dossier, mêmes mods et réglages, il peut continuer à y jouer.
+ * Si Venstone la propose de nouveau plus tard, elle redevient officielle.
+ * Ne fait rien sans liste reçue du site (hors ligne) ni avec une liste vide (problème côté site).
+ * @param {object[]} official Liste officielle du site (non filtrée)
+ * @param {string} gamePath
+ * @returns {Promise<string[]>} Noms des instances passées dans les instances perso
+ */
+export async function adoptRetiredInstances(official, gamePath) {
+    if (!config.instanceListOnline || !official.length) return [];
+    let officialNames = new Set(official.map(i => i.name));
+    let list = await getLocalInstances();
+    let changed = false;
+
+    // Proposée de nouveau par Venstone : redevient officielle
+    let kept = list.filter(i => !(i.retiredOfficial && officialNames.has(i.name)));
+    if (kept.length !== list.length) {
+        list = kept;
+        changed = true;
+    }
+
+    let adopted = [];
+    for (let [name, data] of Object.entries(await config.getKnownInstances())) {
+        if (officialNames.has(name)) continue;
+        let lower = name.toLowerCase();
+        if (list.some(i => i.name.toLowerCase() === lower)) {
+            adopted.push(name); // déjà une instance perso de ce nom : rien à reprendre
+            continue;
+        }
+        // Jamais installée sur cet appareil : rien à garder
+        if (!fs.existsSync(instanceFolder(gamePath, { name }))) continue;
+        list.push({
+            name,
+            color: INSTANCE_COLORS[0],
+            icon: null,
+            created: Date.now(),
+            loadder: {
+                minecraft_version: data.loadder.minecraft_version,
+                loadder_type: data.loadder.loadder_type || 'none',
+                loadder_version: data.loadder.loadder_version || null
+            },
+            fabricApi: null,
+            ...(data.status ? { status: data.status } : {}),
+            ...(Array.isArray(data.jvm_args) ? { jvm_args: data.jvm_args } : {}),
+            ...(Array.isArray(data.game_args) ? { game_args: data.game_args } : {}),
+            verify: false,
+            ignored: [],
+            whitelist: [],
+            whitelistActive: false,
+            retiredOfficial: true
+        });
+        adopted.push(name);
+        changed = true;
+        console.log(`[Instances] "${name}" n'est plus proposée par Venstone : elle passe dans les instances perso.`);
+    }
+    if (changed) await saveLocalInstances(list);
+    if (adopted.length) await config.forgetKnownInstances(adopted);
+    return adopted;
+}
+
 /** Toutes les instances visibles par le compte : officielles d'abord, puis locales. */
 export async function getAllInstances(auth) {
-    let official = (await config.getInstanceList()).filter(i => canUseInstance(i, auth));
+    let official = (await getOfficialInstances()).filter(i => canUseInstance(i, auth));
     let locals = await getLocalInstances();
     return { official, locals, all: [...official, ...locals] };
 }

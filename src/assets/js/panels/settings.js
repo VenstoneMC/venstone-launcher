@@ -3,8 +3,8 @@
  * Luuxis License v1.0 (voir fichier LICENSE pour les détails en FR/EN)
  */
 
-import { changePanel, accountSelect, database, popup, pkg, filePath, config as apiConfig } from '../utils.js'
-import { getGamePath, resolveInstanceSelection, instanceFolder, getLocalInstances, LOADERS } from '../utils/instances.js'
+import { changePanel, accountSelect, database, popup, pkg, filePath } from '../utils.js'
+import { getGamePath, resolveInstanceSelection, instanceFolder, getLocalInstances, getOfficialInstances, LOADERS } from '../utils/instances.js'
 import { sharedPath } from '../utils/shared.js'
 import { cacheStats, clearCache } from '../utils/modrinth.js'
 import { scanStorage, cleanUnused, deleteVersion, deleteOfficialFiles, formatBytes } from '../utils/storage.js'
@@ -409,7 +409,7 @@ class Settings {
     async storageOptions() {
         let configClient = await this.db.readData('configClient');
         let official = [];
-        try { official = await apiConfig.getInstanceList(); } catch (err) { console.warn('[Stockage]', err); }
+        try { official = await getOfficialInstances(); } catch (err) { console.warn('[Stockage]', err); }
         return { official, locals: await getLocalInstances(), javaPath: configClient?.java_config?.java_path || null };
     }
 
