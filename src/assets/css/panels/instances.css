@@ -3337,3 +3337,158 @@ select.field-input option {
 .browse-lightbox-original:hover {
     color: #5aa0ff;
 }
+
+/*******************************************************************************
+ *                                                                             *
+ * Journal du jeu                                                              *
+ *                                                                             *
+ ******************************************************************************/
+
+.sidebar-actions {
+    display: flex;
+    align-items: center;
+    margin-right: 1.5rem;
+    gap: 6px;
+}
+
+.sidebar-actions .settings-btn {
+    margin: 0;
+}
+
+.log-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background-color .2s;
+}
+
+.log-btn svg {
+    width: 26px;
+    height: 26px;
+    fill: none;
+    stroke: #ffffff;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform .2s;
+}
+
+.log-btn:hover {
+    background: #2d2d2d;
+}
+
+.log-btn:hover svg {
+    transform: scale(1.06);
+}
+
+/* Partie en cours : petit point vert, le journal est en direct */
+.log-btn.live:after {
+    content: '';
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #1ac707;
+    box-shadow: 0 0 0 2px #1f1f1f;
+}
+
+.log-tab {
+    width: 880px;
+    height: calc(100% - 50px);
+}
+
+.log-subtitle .live-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-right: 6px;
+    border-radius: 50%;
+    background: #1ac707;
+    vertical-align: 1px;
+    animation: log-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes log-pulse {
+    50% { opacity: .35; }
+}
+
+.log-view {
+    flex: 1;
+    min-height: 0;
+    margin: 0;
+    padding: 10px 12px;
+    overflow: auto;
+    background: #141414;
+    border: solid 1px #2e2e2e;
+    border-radius: 10px;
+    color: #d0d0d0;
+    font: normal normal normal 11.5px/16px Consolas, 'Cascadia Mono', monospace;
+    white-space: pre-wrap;
+    word-break: break-all;
+    user-select: text;
+    outline: none;
+}
+
+.log-view::-webkit-scrollbar {
+    width: 8px;
+}
+
+.log-view::-webkit-scrollbar-thumb {
+    background: #3b3b3b;
+    border-radius: 8px;
+}
+
+.log-empty {
+    display: none;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    color: #9a9a9a;
+    font: normal normal normal 13px/18px Poppins;
+}
+
+.log-tab.empty .log-view {
+    display: none;
+}
+
+.log-tab.empty .log-empty {
+    display: flex;
+}
+
+.log-note {
+    margin: 10px 0 0;
+    color: #8f8f8f;
+    font: normal normal normal 11.5px/16px Poppins;
+}
+
+.log-buttons {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 12px;
+}
+
+.log-buttons-right {
+    display: flex;
+    gap: 8px;
+    margin-left: auto;
+}
+
+.log-kill {
+    display: none;
+}
+
+.log-tab.alive .log-kill {
+    display: flex;
+}
+
+.log-copy.disabled {
+    opacity: .5;
+    cursor: default;
+}

@@ -21,6 +21,10 @@
                 <svg viewBox="0 0 24 24"><path d="M4 9h13v4.5A5.5 5.5 0 0 1 11.5 19h-2A5.5 5.5 0 0 1 4 13.5zm13 1.2h1.3a2.6 2.6 0 0 1 0 5.2h-1.6a6 6 0 0 0 .3-1.7h1.3a.9.9 0 0 0 0-1.8H17zM3 20.5h15V22H3zM8.2 2.5l1.2.8c-.9 1.3-.9 2 0 3.3l-1.2.8c-1.3-1.8-1.3-3.1 0-4.9zm3.5 0 1.2.8c-.9 1.3-.9 2 0 3.3l-1.2.8c-1.3-1.8-1.3-3.1 0-4.9z"/></svg>
                 Java
             </div>
+            <div id="storage" class="nav-settings-btn">
+                <svg viewBox="0 0 24 24"><path d="M5.6 4h12.8a1.5 1.5 0 0 1 1.4 1l2.2 7v5.5A1.5 1.5 0 0 1 20.5 19h-17A1.5 1.5 0 0 1 2 17.5V12l2.2-7a1.5 1.5 0 0 1 1.4-1zm.3 1.8L4.2 11h15.6l-1.7-5.2zM3.8 12.8v4.4h16.4v-4.4zm12.7 1.2a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm-3 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/></svg>
+                Stockage
+            </div>
             <div id="launcher" class="nav-settings-btn">
                 <svg viewBox="0 0 24 24"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1L11 21h4l.4-2.6a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>
                 Launcher
@@ -164,6 +168,64 @@
         </div>
     </section>
 
+    <!-- ============================= STOCKAGE ============================== -->
+    <section id="storage-tab" class="container-settings">
+        <div class="tab-header">
+            <h1 class="tab-title">Stockage</h1>
+            <p class="tab-subtitle">Faites de la place en supprimant ce dont vous ne vous servez plus. Vos mondes et captures d'écran ne sont jamais supprimés.</p>
+        </div>
+
+        <div class="tab-content content-scroll">
+            <div class="setting-card">
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <div class="setting-name storage-used">Calcul de l'espace utilisé…</div>
+                        <div class="setting-desc storage-free"></div>
+                    </div>
+                    <div class="btn-small btn-ghost storage-open">Ouvrir le dossier</div>
+                </div>
+                <div class="ram-meter-bar storage-meter"><div class="ram-meter-fill storage-meter-fill"></div></div>
+            </div>
+
+            <div class="setting-card">
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <div class="setting-name">Fichiers inutilisés</div>
+                        <div class="setting-desc storage-unused-desc">Recherche des fichiers inutilisés…</div>
+                    </div>
+                    <div class="btn-small storage-clean disabled">Nettoyer</div>
+                </div>
+            </div>
+
+            <div class="setting-card">
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <div class="setting-name">Cache Modrinth</div>
+                        <div class="setting-desc">Le launcher garde les réponses de Modrinth quelques heures pour ne pas le solliciter sans arrêt. Videz-le pour voir tout de suite les mises à jour qui viennent de sortir.</div>
+                        <div class="setting-desc modrinth-cache-info"></div>
+                    </div>
+                    <div class="btn-small btn-ghost modrinth-cache-clear">Vider le cache</div>
+                </div>
+            </div>
+
+            <div class="setting-card">
+                <div class="setting-info">
+                    <div class="setting-name">Instances officielles</div>
+                    <div class="setting-desc">Leurs fichiers seront retéléchargés la prochaine fois que vous les lancerez. Vos réglages de ces instances seront remis à zéro.</div>
+                </div>
+                <div class="storage-list storage-official"></div>
+            </div>
+
+            <div class="setting-card">
+                <div class="setting-info">
+                    <div class="setting-name">Versions de Minecraft</div>
+                    <div class="setting-desc">Versions du jeu et des mod loaders téléchargées sur ce PC.</div>
+                </div>
+                <div class="storage-list storage-versions"></div>
+            </div>
+        </div>
+    </section>
+
     <!-- ============================= LAUNCHER ============================== -->
     <section id="launcher-tab" class="container-settings">
         <div class="tab-header">
@@ -212,17 +274,6 @@
                         <input type="number" class="max-files" min="1" max="30"/>
                         <div class="stepper-btn max-files-plus">+</div>
                     </div>
-                </div>
-            </div>
-
-            <div class="setting-card">
-                <div class="setting-row">
-                    <div class="setting-info">
-                        <div class="setting-name">Cache Modrinth</div>
-                        <div class="setting-desc">Le launcher garde les réponses de Modrinth quelques heures pour ne pas le solliciter sans arrêt. Videz-le pour voir tout de suite les mises à jour qui viennent de sortir.</div>
-                        <div class="setting-desc modrinth-cache-info"></div>
-                    </div>
-                    <div class="btn-small btn-ghost modrinth-cache-clear">Vider le cache</div>
                 </div>
             </div>
 

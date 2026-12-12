@@ -71,7 +71,12 @@
             </div>
         </div>
 
-        <div class="settings-btn icon-settings"></div>
+        <div class="sidebar-actions">
+            <div class="log-btn" data-tip="Journal du jeu">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="16" rx="2.5"/><path d="m7 9.5 3 2.5-3 2.5M12.5 15H17"/></svg>
+            </div>
+            <div class="settings-btn icon-settings"></div>
+        </div>
     </div>
 
     <!-- Anciennes news -->
@@ -93,6 +98,29 @@
                     </div>
                     <div class="news-reader-body"></div>
                 </article>
+            </div>
+        </div>
+    </div>
+
+    <!-- Journal du jeu : en direct pendant une partie, sinon latest.log de l'instance -->
+    <div class="log-popup modal-overlay">
+        <div class="log-tab modal-window">
+            <div class="modal-header">
+                <div>
+                    <p class="modal-title">Journal du jeu</p>
+                    <p class="modal-subtitle log-subtitle"></p>
+                </div>
+                <div class="close-popup icon-close"></div>
+            </div>
+            <pre class="log-view" tabindex="0"></pre>
+            <div class="log-empty">Aucun journal pour l'instant : il apparaîtra ici après votre première partie.</div>
+            <p class="log-note">L'équipe Venstone n'apporte pas d'aide si vous n'utilisez pas une instance officielle Venstone.</p>
+            <div class="log-buttons">
+                <div class="btn btn-danger log-kill">Arrêter de force</div>
+                <div class="log-buttons-right">
+                    <div class="btn btn-secondary log-close">Fermer</div>
+                    <div class="btn btn-primary log-copy">Copier</div>
+                </div>
             </div>
         </div>
     </div>

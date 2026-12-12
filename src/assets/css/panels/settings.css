@@ -772,3 +772,55 @@
     opacity: .6;
     cursor: default;
 }
+
+/* ---------- Stockage ---------- */
+
+.storage-list {
+    display: flex;
+    flex-direction: column;
+    margin: -4px 0;
+}
+
+.storage-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 9px 0;
+    border-top: solid 1px #3b3b3b;
+}
+
+.storage-item:first-child {
+    border-top: none;
+}
+
+.storage-item-name {
+    color: #E1E1E1;
+    font: normal normal bold 13px/18px Poppins;
+}
+
+.storage-item-meta {
+    color: #9a9a9a;
+    font: normal normal normal 11.5px/16px Poppins;
+}
+
+.storage-item-meta .storage-used-by {
+    color: #6fe060;
+}
+
+.storage-empty {
+    color: #7a7a7a;
+    font: normal normal normal 12px/17px Poppins;
+    padding: 4px 0;
+}
+
+.btn-small.btn-danger-ghost {
+    background: transparent;
+    border-color: #4a4a4a;
+    color: #ff8a8a;
+}
+
+.btn-small.btn-danger-ghost:hover {
+    background: #c8141433;
+    border-color: #ff5a5a;
+}

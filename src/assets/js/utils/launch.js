@@ -103,14 +103,32 @@ export default class OfflineLaunch extends Launch {
         }
     }
 
-    /** Lance le jeu ; toute erreur est convertie en événement `error`. */
+    /**
+     * Lance le jeu ; toute erreur est convertie en événement `error`.
+     * Émet `process` avec le processus Java du jeu (pour l'arrêt forcé) : la lib ne l'expose pas,
+     * on intercepte donc le seul `spawn` qu'elle fait une fois les fichiers prêts.
+     */
     async start() {
         try {
             let data = await this.DownloadGame();
             if (data?.silent) return; // erreur déjà signalée
             if (data?.error) return this.emit('error', data);
             this.DownloadGame = async () => data;
-            return await super.start();
+
+            let childProcess = require('child_process');
+            let spawn = childProcess.spawn;
+            let emit = child => this.emit('process', child);
+            childProcess.spawn = function (...args) {
+                childProcess.spawn = spawn;
+                let child = spawn.apply(this, args);
+                emit(child);
+                return child;
+            };
+            try {
+                return await super.start();
+            } finally {
+                childProcess.spawn = spawn;
+            }
         } catch (err) {
             this.emit('error', { error: err?.message || String(err) });
         }
