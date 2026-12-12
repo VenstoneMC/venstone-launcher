@@ -34,9 +34,10 @@ jobs:
     needs: create-release
     runs-on: ${{ matrix.os }}
 
+    # Windows et Linux seulement : sur Mac, c'est le launcher Swift (venstone-launcher-swift) qui est publié
     strategy:
       matrix:
-        os: [macos-latest, ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest]
 
     steps:
       - name: Check out Git repository

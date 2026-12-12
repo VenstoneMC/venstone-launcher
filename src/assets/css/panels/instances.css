@@ -3385,10 +3385,12 @@ select.field-input option {
     transform: scale(1.06);
 }
 
-/* Partie en cours : petit point vert, le journal est en direct */
-.log-btn.live:after {
-    content: '';
+/* Partie en cours : petit point vert, le journal est en direct.
+   Élément à part : :after et :before du bouton servent à son infobulle (data-tip). */
+.log-live-dot {
+    display: none;
     position: absolute;
+    pointer-events: none;
     top: 6px;
     right: 6px;
     width: 8px;
@@ -3396,6 +3398,10 @@ select.field-input option {
     border-radius: 50%;
     background: #1ac707;
     box-shadow: 0 0 0 2px #1f1f1f;
+}
+
+.log-btn.live .log-live-dot {
+    display: block;
 }
 
 .log-tab {
