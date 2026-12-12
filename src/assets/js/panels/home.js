@@ -18,6 +18,8 @@ import { isMicrosoft, skinPage, microsoftError } from '../utils/accounts.js'
 import InstanceForm, { escapeHTML, loaderLabel, paintIcon, loadIconImage } from '../utils/instanceForm.js'
 import InstanceEditor from './instanceEditor.js'
 import ModrinthBrowser from './modrinthBrowser.js'
+import LogViewer from './logViewer.js'
+import { gameSession } from '../utils/gameSession.js'
 import { confirmDialog, choiceDialog, reasonsList } from '../utils/dialog.js'
 
 const { shell, ipcRenderer } = require('electron')
@@ -152,6 +154,7 @@ class Home {
         this.bindCreateUI()
         this.editor = new InstanceEditor(this)
         this.browser = new ModrinthBrowser(this)
+        this.logs = new LogViewer(this)
         this.bindEscape()
         // Un fichier lâché hors d'une zone prévue ne doit pas ouvrir le fichier dans la fenêtre.
         document.addEventListener('dragover', e => e.preventDefault())
@@ -613,7 +616,8 @@ class Home {
         let closers = {
             'export-popup': () => this.editor.exporter.close(),
             'browse-popup': () => this.browser.escape(),
-            'edit-popup': () => this.editor.close()
+            'edit-popup': () => this.editor.close(),
+            'log-popup': () => this.logs.close()
         }
         document.addEventListener('keydown', e => {
             if (e.key !== 'Escape') return
@@ -916,7 +920,10 @@ class Home {
         document.querySelector('.play-group').style.display = playing ? 'none' : 'flex'
         document.querySelector('.info-starting-game').style.display = playing ? 'block' : 'none'
         if (playing) this.progress.indeterminate(text)
-        else this.progress.stop()
+        else {
+            this.progress.stop()
+            gameSession.end()
+        }
     }
 
     /**
@@ -1003,6 +1010,7 @@ class Home {
         if (!instance) return this.openPopup('.instance-popup')
 
         this.setPlayingUI(true, 'Connexion...')
+        gameSession.start(instance)
         let progress = this.progress
 
         let online = await hasInternet()
@@ -1140,11 +1148,15 @@ class Home {
             ended = true
             reset()
             console.log('Close');
-            this.reportCrash(instanceDir, output, launchedAt)
+            // Arrêt forcé depuis le journal : ce n'est pas un plantage
+            if (!gameSession.killedByUser) this.reportCrash(instanceDir, output, launchedAt)
         }
+
+        launch.on('process', child => gameSession.attach(child))
 
         launch.on('data', (e) => {
             output.push(e)
+            gameSession.push(e)
             if (JVM_START_FAILED.test(e)) setTimeout(end, 300) // laisse arriver la fin du message
             if (!started) {
                 started = true
